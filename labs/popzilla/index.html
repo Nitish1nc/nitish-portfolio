@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Popzilla | Nitish Labs</title>
+  <meta name="description" content="A smug, taunting arcade reaction game. Pop fast, read the tells, survive the swarm." />
+  <meta name="theme-color" content="#14161e" />
+  <link rel="canonical" href="https://labs.nitishchauhan.com/popzilla/" />
+  <meta property="og:url" content="https://labs.nitishchauhan.com/popzilla/" />
+  <meta property="og:site_name" content="Nitish Labs" />
+  <meta property="og:image:alt" content="Original Annoying Ball artwork: purple smirking boss ball flanked by pink and green balls" />
+  <meta name="twitter:image:alt" content="Original Annoying Ball artwork with a purple smirking ball" />
+
+  <!-- Custom Favicon & App Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261127f" />
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png?v=20261127f" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261127f" />
+
+  <!-- Custom URL Link Preview (Open Graph & Twitter Card) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Popzilla | Nitish Labs" />
+  <meta property="og:description" content="A smug, taunting arcade reaction game. Pop fast, read the tells, survive the swarm." />
+  <meta property="og:image" content="https://labs.nitishchauhan.com/popzilla/assets/og-preview.png?v=20261128" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Popzilla | Nitish Labs" />
+  <meta name="twitter:description" content="A smug, taunting arcade reaction game. Pop fast, read the tells, survive the swarm." />
+  <meta name="twitter:image" content="https://labs.nitishchauhan.com/popzilla/assets/og-preview.png?v=20261128" />
+
+  <link rel="stylesheet" href="styles.css?v=20261127f" />
+</head>
+<body>
+  <div id="app">
+    <div id="game-shell">
+      <!-- Top HUD: compact, non-intrusive, leaves lower 60% pure thumb zone -->
+      <header id="hud" aria-live="polite">
+        <div class="hud-left">
+          <div class="stat-label">SCORE</div>
+          <div id="score-value" class="stat-value">0</div>
+          <div id="best-badge" class="sub-stat">BEST <span id="best-value">0</span></div>
+        </div>
+
+        <div class="hud-center">
+          <div id="phase-pill" class="phase-pill">WARMUP</div>
+          <div id="timer-bar-wrap" title="Session Progress">
+            <div id="timer-bar"></div>
+          </div>
+          <div id="session-clock" class="sub-stat">01:30</div>
+          <div id="mode-pips" class="mode-pips hidden"></div>
+        </div>
+
+        <div class="hud-right">
+          <div id="combo-wrap" class="combo-wrap">
+            <span id="combo-value">x1</span>
+            <div class="combo-decay-track">
+              <div id="combo-decay-bar" class="combo-decay-bar"></div>
+            </div>
+          </div>
+          <div class="hud-actions">
+            <button id="haptic-btn" class="icon-btn" type="button" aria-label="Toggle haptics" title="Haptics On/Off">
+              📳
+            </button>
+            <button id="mute-btn" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound On/Off">
+              🔊
+            </button>
+            <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause game" title="Pause">
+              ⏸
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Boss / Master Ball Speech Bubble Layer -->
+      <div id="taunt-bubble" class="taunt-bubble hidden" role="status">
+        <span id="taunt-text"></span>
+      </div>
+
+      <!-- Semantic Mockery Ticker Banner (Master Ball presides above it) -->
+      <div id="mockery-banner" class="mockery-banner hidden" role="status" aria-live="polite">
+        <canvas id="banner-face" class="banner-face" width="32" height="32"></canvas>
+        <span id="banner-text" class="banner-text"></span>
+        <span id="banner-count" class="banner-count">×3</span>
+      </div>
+
+      <!-- Persistent Swarm Escape Counter (8+ mistakes) -->
+      <div id="swarm-escape-pill" class="swarm-escape-pill hidden">
+        POP <span id="swarm-escape-left">3</span> TO DISMISS
+      </div>
+
+      <!-- Left-Center Vertical Score & Momentum Battery -->
+      <aside id="side-battery" class="side-battery hidden" aria-hidden="true">
+        <div id="side-battery-delta" class="side-battery-delta"></div>
+        <div class="side-battery-cap"></div>
+        <div class="side-battery-tube">
+          <div id="side-battery-fill" class="side-battery-fill"></div>
+          <div class="side-battery-ticks">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <div id="side-score-value" class="side-score-value">0</div>
+        <div class="side-score-label">PTS</div>
+      </aside>
+
+      <!-- Main 60fps Canvas -->
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Silence / Freeze Penalty Overlay -->
+      <div id="freeze-overlay" class="freeze-overlay hidden">
+        <div id="freeze-countdown" class="freeze-countdown">4.2</div>
+        <div id="freeze-sub" class="freeze-sub">YOU POKED IT.</div>
+      </div>
+
+      <!-- Diegetic First-Run Prompt -->
+      <div id="first-tap-hint" class="first-tap-hint hidden">
+        TAP IT.
+      </div>
+
+      <!-- Part 1 & 3: Title / Threshold & Mode Select Screen -->
+      <section id="title-overlay" class="title-overlay hidden" aria-label="Arena Entry">
+        <!-- Leaves top ~34% clear so Master Ball & entrance speech bubble sit cleanly in view -->
+        <div class="title-spacer"></div>
+
+        <h1 class="title-heading">POPZILLA</h1>
+        <div id="mode-cards" class="mode-cards" role="radiogroup" aria-label="Game Modes"></div>
+
+        <div id="help-card" class="help-card hidden">
+          Pop pink, green &amp; 5x gold balls. Avoid red <strong>X</strong> balls and 220ms bait flashes. Break the Master Ball's shield to settle the score.
+        </div>
+
+        <div class="title-footer">
+          <button id="enter-arena-btn" class="enter-btn" type="button">
+            ENTER THE ARENA
+          </button>
+          <div id="title-meta" class="title-meta">
+            BEST <span id="title-best">0</span> &nbsp;·&nbsp; STREAK <span id="title-streak">1 DAY</span>
+          </div>
+          <div class="title-tools">
+            <button id="title-haptic-btn" class="icon-btn" type="button" aria-label="Toggle haptics" title="Haptics">
+              📳
+            </button>
+            <button id="title-mute-btn" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound">
+              🔊
+            </button>
+            <button id="title-help-btn" class="icon-btn" type="button" aria-label="How to play" title="Rules">
+              ❓
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Part 2: Pause Overlay (dims playfield, keeps frozen balls visible behind it) -->
+      <section id="pause-overlay" class="pause-overlay hidden" aria-label="Game Paused">
+        <div class="pause-spacer"></div>
+        <div class="pause-card">
+          <div class="pause-title">PAUSED</div>
+          <div id="pause-line" class="pause-line">"Taking a break? How disappointing."</div>
+          <div class="pause-actions">
+            <button id="resume-btn" class="enter-btn" type="button">RESUME</button>
+            <button id="quit-btn" class="quit-btn" type="button">QUIT TO ENTRY</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- End-of-Run Summary & Instant Thumb-Zone Retry -->
+      <section id="gameover-overlay" class="gameover-overlay hidden" aria-label="Run Summary">
+        <div class="summary-card">
+          <div id="end-verdict" class="end-verdict">SETTLED.</div>
+          <div id="end-boss-line" class="end-boss-line">"...fine. FINE. You win this one."</div>
+
+          <div class="end-score-block">
+            <div id="end-score-label" class="stat-label">FINAL SCORE</div>
+            <div id="end-score" class="end-score">0</div>
+            <div id="end-delta" class="end-delta">NEW PERSONAL BEST</div>
+          </div>
+
+          <div class="end-metrics">
+            <div class="metric">
+              <span class="metric-label">MAX COMBO</span>
+              <span id="end-combo" class="metric-val">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">AVG REACTION</span>
+              <span id="end-reaction" class="metric-val">-- ms</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">STREAK</span>
+              <span id="end-streak" class="metric-val">1 DAY</span>
+            </div>
+          </div>
+
+          <div id="end-comparison" class="end-comparison"></div>
+        </div>
+
+        <!-- Placed squarely in the bottom thumb zone for instant zero-friction retry -->
+        <div class="thumb-cta-zone">
+          <button id="retry-btn" class="retry-btn" type="button">
+            AGAIN
+          </button>
+          <button id="change-mode-btn" class="link-btn" type="button">
+            CHANGE MODE
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Optional host configuration hook before loading game module:
+       window.POP_BALL_CONFIG = { recordsApiUrl: 'https://records.example.com/api/records', playerId: 'optional-user-id' }; -->
+  <script>window.POP_BALL_CONFIG = { recordsApiUrl: null };</script>
+  <script type="module" src="js/game.js?v=20261127f"></script>
+</body>
+</html>
