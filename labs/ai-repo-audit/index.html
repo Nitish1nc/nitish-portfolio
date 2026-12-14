@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <!-- Metadata & Viewport for responsive mobile/desktop rendering -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nitish-Labs · R&amp;D Brief #001: I Audited 13,689 AI Repos</title>
+  <meta name="description" content="Independent market teardown of 13,689 GitHub AI repositories, browser stream protocols, and macOS desktop boundaries from Nitish-Labs." />
+
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Reading Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1 bg-slate-200/70 z-50">
+    <div id="reading-progress" class="h-full bg-teal-600 w-0 transition-all duration-75"></div>
+  </div>
+
+  <!-- Sticky Editorial Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="#top" class="inline-flex items-center gap-2 font-bold text-sm tracking-tight text-slate-950 shrink-0">
+          <span class="w-6 h-6 rounded-md bg-slate-900 text-teal-400 font-mono text-xs font-bold flex items-center justify-center">NL</span>
+          <span>Nitish-Labs</span>
+        </a>
+        <span class="text-slate-300 hidden sm:inline">/</span>
+        <span class="font-mono text-xs text-slate-500 truncate hidden sm:inline">R&amp;D Brief #001 · Dec 2026</span>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-5 text-xs font-medium text-slate-600">
+        <a href="#sec-1" class="hover:text-slate-950 transition-colors">1. Audit</a>
+        <a href="#sec-2" class="hover:text-slate-950 transition-colors">2. Funnel</a>
+        <a href="#sec-3" class="hover:text-slate-950 transition-colors">3. Findings</a>
+        <a href="#sec-4" class="hover:text-slate-950 transition-colors">4. Stack</a>
+        <a href="#sec-5" class="hover:text-slate-950 transition-colors">5. Cheat Sheet</a>
+        <a href="#sec-6" class="hover:text-slate-950 transition-colors">6. Verdict</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="copy-link-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+          <span>Copy Summary</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification (replaces alert()) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-medium shadow-lg border border-slate-700">
+    <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+    <span id="toast-text">Copied to clipboard</span>
+  </div>
+
+  <!-- Main Article Container -->
+  <main id="top" class="max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-24">
+
+    <!-- Eyebrow & Title -->
+    <div class="mb-8">
+      <div class="inline-flex items-center gap-2 rounded-full bg-teal-50 border border-teal-200/80 px-3 py-1 text-xs font-mono font-semibold text-teal-800 mb-5">
+        <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+        <span>NITISH-LABS · R&amp;D BRIEF #001</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl md:text-[2.65rem] font-extrabold tracking-tight text-slate-950 leading-[1.14] mb-5">
+        I Audited 13,689 AI Repos. Almost All of Them Miss Where Work Actually Happens.
+      </h1>
+
+      <p class="text-base sm:text-lg text-slate-600 leading-relaxed italic">
+        I spend a lot of my free time tearing apart live tech ecosystems, not to collect bookmarks, but because auditing the market is the fastest way I know to separate real infrastructure from launch-week noise. Here is what I found after digging through GitHub's biggest AI agent and memory topics, why almost everyone is building for the wrong half of your workday, and the exact stack I'd bet on instead.
+      </p>
+    </div>
+
+    <!-- Orientation / Lab Metadata Card -->
+    <aside class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 sm:p-6 mb-10">
+      <div class="text-xs font-mono font-bold uppercase tracking-wider text-teal-700 mb-2">
+        Nitish-Labs · R&amp;D Brief #001
+      </div>
+      <p class="text-sm text-slate-700 leading-relaxed mb-4">
+        <strong class="text-slate-950">What you're reading:</strong> This is part of my personal lab log: independent market teardowns I run in my spare time to figure out what is actually usable beneath the AI hype, translated into practical architecture notes for founders and product leaders.
+      </p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-xs">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Date</div>
+          <div class="font-semibold text-slate-900 mt-0.5">December 2026</div>
+        </div>
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Audited</div>
+          <div class="font-semibold text-slate-900 mt-0.5">13,689 Repos</div>
+        </div>
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Focus</div>
+          <div class="font-semibold text-slate-900 mt-0.5">AI Memory &amp; Ops</div>
+        </div>
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Status</div>
+          <div class="font-semibold text-teal-700 mt-0.5">Working Stack</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Article Body -->
+    <article class="space-y-12 text-[16px] leading-[1.78] text-slate-700">
+
+      <!-- SECTION 1 -->
+      <section id="sec-1" class="space-y-5 scroll-mt-20">
+        <h2 class="text-2xl sm:text-[1.65rem] font-bold tracking-tight text-slate-950 pt-2 border-t border-slate-200/80">
+          1. How a Casual Browse Through 10,820 Repos Turned Into a Reality Check
+        </h2>
+
+        <p>
+          If you want to understand where a tech category is genuinely heading, stop reading launch threads and start auditing raw repositories. That's a habit I've leaned on for years in my free time. I open up a massive topic page, ignore the marketing copy, and ask a simple question: <em class="text-slate-900">is anything here actually atypical and useful, or is it just the same wrapper wearing a new hat?</em>
+        </p>
+
+        <p>
+          This rabbit hole started on a single page: <code class="font-mono text-[0.86em] font-semibold bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">github.com/topics/openclaw</code>, an ecosystem around open-source personal AI assistants that had quietly ballooned to <strong class="text-slate-950">10,820 repositories</strong>.
+        </p>
+
+        <p>
+          Within twenty minutes of scanning the top-starred projects, an uncomfortable pattern jumped out. <strong class="text-slate-950">Roughly 90% of the topic was pure noise.</strong> It was a land-grab of "OpenClaw" tags slapped onto generic agent wrappers, uncurated skill dumps, and cute desktop pets (<code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">OpenPets</code>, <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">airi</code>, Live2D companions).
+        </p>
+
+        <p>
+          If you're a founder or product leader evaluating the AI space right now, here is my first blunt takeaway: <strong class="text-slate-950">GitHub stars have become a terrible proxy for product value.</strong> High star counts today overwhelmingly reward novelty demos and developer toys, not durable infrastructure you can trust with real team workflows.
+        </p>
+
+        <p>
+          Still, once I mentally threw out the bottom 90%, three genuinely interesting signals survived on that first page:
+        </p>
+
+        <ol class="list-decimal pl-5 space-y-3 marker:text-teal-700 marker:font-bold">
+          <li>
+            <strong class="text-slate-950">Context economy (<code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">mksglu/context-mode</code>):</strong> The single most practical hit of the whole scan. It is a local plugin that keeps noisy tool outputs and logs <em>out</em> of the active LLM context window using local SQLite FTS5 indexing (cutting output bloat by <strong class="text-slate-950">~99% median</strong>).
+          </li>
+          <li>
+            <strong class="text-slate-950">Structured memory &amp; codebases (<code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">Graphify-Labs/graphify</code>, <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">rohitg00/agentmemory</code>):</strong> Instead of dumping text into a flat vector store, <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">graphify</code> uses tree-sitter, AST parsing, and Leiden clustering to turn codebases into an MCP-exposed knowledge graph, essentially proving the "capture first, derive interpretations later" pattern.
+          </li>
+          <li>
+            <strong class="text-slate-950">Portable skill packaging &amp; mental models (<code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">obsidianmd/obsidian-skills</code>, <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">titanwings/distilly</code>, <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">alchaincyf/nuwa-skill</code>):</strong> Tools thinking beyond <em>what</em> you typed, trying to package <em>how</em> you work and make decisions into reusable skills.
+          </li>
+        </ol>
+
+        <p>
+          Yet something massive was missing. Every repository on that page captured or stored data, <strong class="text-slate-950">but none of them solved what I think of as the "witness" problem</strong>: an append-only, timestamp-ordered, queryable ledger of what actually happened across your day.
+        </p>
+
+        <p>
+          That's when it hit me: <strong class="text-slate-950">my search vocabulary was steering me straight into the noise.</strong>
+        </p>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="sec-2" class="space-y-5 scroll-mt-20">
+        <h2 class="text-2xl sm:text-[1.65rem] font-bold tracking-tight text-slate-950 pt-6 border-t border-slate-200/80">
+          2. The Keyword Pivot and the 95% Trap Inside <code class="font-mono text-[0.85em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">ai-memory</code>
+        </h2>
+
+        <p>
+          When you search for consumer-sounding phrases like <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">personal-ai-assistant</code> or <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">ai-companion</code>, you get toys. The moment I pivoted to infrastructure and telemetry terms like <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">agent-observability</code>, <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">agentops</code>, <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">context-engineering</code>, and <code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">opentelemetry</code> (<code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">genai-semconv</code>), the quality of what surfaced changed overnight.
+        </p>
+
+        <p>Two serious pieces of engineering immediately showed up:</p>
+
+        <ul class="list-disc pl-5 space-y-2.5 marker:text-teal-600">
+          <li>
+            <strong class="text-slate-950"><code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">tobilg/ai-observer</code>:</strong> A single-binary local OTLP collector backed by DuckDB with an MCP endpoint (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">search_conversations</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">get_transcript</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">usage_summary</code>) and built-in secret redaction.
+          </li>
+          <li>
+            <strong class="text-slate-950"><code class="font-mono text-[0.86em] bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">papercomputeco/tapes</code>:</strong> An append-only, content-addressable <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">raw_turns</code> log that projects LLM interactions cleanly into <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">sessions -&gt; traces -&gt; spans</code> JSONL.
+          </li>
+        </ul>
+
+        <p>Great. Problem solved, right? <strong class="text-slate-950">Not even close.</strong></p>
+
+        <p>
+          Pause and think about how you and your leadership team <em>actually</em> spend a workday. Your engineers might live inside Claude Code, Codex CLI, or Cursor. But where do product strategy debates, competitor teardowns, customer interview synthesis, and PRD drafts happen? <strong class="text-slate-950">In browser chat tabs</strong> (ChatGPT, Claude, Gemini, Perplexity) and <strong class="text-slate-950">native desktop apps</strong>.
+        </p>
+
+        <p>
+          With that constraint front and center, I opened the second giant repository graph: <code class="font-mono text-[0.86em] font-semibold bg-slate-200/70 text-slate-900 px-1.5 py-0.5 rounded-md">github.com/topics/ai-memory</code> (<strong class="text-slate-950">2,869 repositories</strong>). I went in with one strict filter: <em>show me what captures context from browser assistants and the ChatGPT desktop app, not just terminal coding agents.</em>
+        </p>
+
+        <p>
+          The result was honestly jarring: <strong class="text-slate-950">roughly 95% of the <code class="font-mono text-[0.86em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">ai-memory</code> ecosystem is coding-agent-only.</strong>
+        </p>
+
+        <p>
+          Big-name projects like <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">claude-mem</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">hindsight</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">cognee</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">supermemory</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">Memori</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">honcho</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">memanto</code>, and <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">powercontext</code> almost all hook into Claude Code, Codex, or Cursor. They have zero visibility into a founder's ChatGPT desktop window or a PM's browser research session. And the only mainstream alternative (continuous screen-OCR tools like <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">screenpipe</code>, Rewind, or Recall) feels like bringing a sledgehammer to a watchmaker's table: heavy RAM overhead, commercial licensing friction, and scraping noisy pixels instead of clean conversation turns.
+        </p>
+
+        <!-- Opinion Callout -->
+        <blockquote class="rounded-r-2xl border-l-4 border-teal-600 bg-teal-50/70 px-5 py-4 text-[15px] text-slate-800 leading-relaxed">
+          <strong class="text-slate-950">My Opinionated Take for Senior Management:</strong> The current wave of "AI Memory" startups is over-indexing on an engineering convenience problem while ignoring where half of a company's strategic context is created. If your memory layer goes blind the second someone leaves a terminal, you don't have institutional memory. You just have a developer log.
+        </blockquote>
+
+        <p>
+          Out of <strong class="text-slate-950">13,689 repositories</strong> audited across both topics, only <strong class="text-slate-950">12 tools and patterns</strong> survived my bar for real multi-surface utility. You can click through the funnel and inspect the exact survivors below.
+        </p>
+
+        <!-- WIDGET 1: AUDIT FUNNEL -->
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 sm:p-6 my-6" id="rd001-w1">
+          <div class="flex justify-between items-baseline flex-wrap gap-2 mb-5">
+            <h4 class="text-base font-bold tracking-tight text-slate-950">The Audit Funnel: 13,689 Repos Down to 12 Real Signals</h4>
+            <span class="font-mono text-[11px] text-slate-500">CLICK A CLUSTER TO INSPECT WHAT SURVIVED</span>
+          </div>
+
+          <div class="flex flex-col gap-3 mb-6">
+            <div class="grid grid-cols-[110px_1fr_58px] sm:grid-cols-[145px_1fr_72px] items-center gap-3 text-xs sm:text-sm">
+              <span class="font-semibold text-slate-700">Total Audited</span>
+              <div class="bg-slate-200 h-7 rounded-lg overflow-hidden">
+                <div class="h-full bg-slate-700 rounded-lg flex items-center px-3 text-[11px] font-semibold text-white whitespace-nowrap w-full">10,820 openclaw + 2,869 ai-memory</div>
+              </div>
+              <span class="text-right font-mono text-xs font-bold text-slate-900">13,689</span>
+            </div>
+            <div class="grid grid-cols-[110px_1fr_58px] sm:grid-cols-[145px_1fr_72px] items-center gap-3 text-xs sm:text-sm">
+              <span class="font-semibold text-slate-700">Filtered Noise</span>
+              <div class="bg-slate-200 h-7 rounded-lg overflow-hidden">
+                <div class="h-full bg-slate-400 rounded-lg flex items-center px-3 text-[11px] font-semibold text-white whitespace-nowrap" style="width:92%">CLI-only hooks, wrappers, pets &amp; heavy OCR</div>
+              </div>
+              <span class="text-right font-mono text-xs font-bold text-slate-900">~92%</span>
+            </div>
+            <div class="grid grid-cols-[110px_1fr_58px] sm:grid-cols-[145px_1fr_72px] items-center gap-3 text-xs sm:text-sm">
+              <span class="font-semibold text-slate-700">Surviving Signal</span>
+              <div class="bg-slate-200 h-7 rounded-lg overflow-hidden">
+                <div class="h-full bg-teal-700 rounded-lg flex items-center px-3 text-[11px] font-semibold text-white whitespace-nowrap min-w-[96px]" style="width:14%">12 core tools</div>
+              </div>
+              <span class="text-right font-mono text-xs font-bold text-teal-800">&lt;0.1%</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-4" role="tablist">
+            <button type="button" class="w1-tab rounded-full border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer bg-slate-900 text-white border-slate-900" data-cluster="economy">1. Context Economy (2)</button>
+            <button type="button" class="w1-tab rounded-full border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer bg-white text-slate-700 border-slate-300 hover:border-slate-900" data-cluster="telemetry">2. Telemetry Ledgers (2)</button>
+            <button type="button" class="w1-tab rounded-full border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer bg-white text-slate-700 border-slate-300 hover:border-slate-900" data-cluster="bridges">3. Capture Bridges (3)</button>
+            <button type="button" class="w1-tab rounded-full border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer bg-white text-slate-700 border-slate-300 hover:border-slate-900" data-cluster="distill">4. Vault &amp; Distillation (5)</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="rd001-w1-grid"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="sec-3" class="space-y-5 scroll-mt-20">
+        <h2 class="text-2xl sm:text-[1.65rem] font-bold tracking-tight text-slate-950 pt-6 border-t border-slate-200/80">
+          3. Going Under the Hood: Three Findings That Overturned My Own Assumptions
+        </h2>
+
+        <p>
+          At this point, most tech articles would wrap up with a "Top 10 Tools to Watch" list and call it a day. That's never been enough for me. If I'm going to form a real opinion, or advise a founder on what to build versus buy, I want to verify where the physical walls actually sit.
+        </p>
+
+        <p>
+          So I chased the open loops from my repo audit straight into extension manifests, desktop application directories, and macOS security internals. <strong class="text-slate-950">Three things I uncovered completely changed my plan.</strong>
+        </p>
+
+        <h3 class="text-xl font-bold text-slate-950 pt-3">
+          Surprise 1: I Had to Correct My First Take on Browser Capture (It's "Stream Teeing," Not DOM Scraping)
+        </h3>
+
+        <p>
+          On my first pass through <code class="font-mono text-[0.86em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">ai-memory</code>, <strong class="text-slate-950"><code class="font-mono text-[0.86em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">zhu1090093659/deepseek-pp</code></strong> looked like the rare silver bullet: a WXT browser extension for Chrome, Edge, and Firefox with conversation export, an MCP sidebar, and native messaging. My initial hunch was simple: <em>generalize its native-messaging bridge to ChatGPT and Claude web.</em>
+        </p>
+
+        <p>
+          When I actually inspected how it works, I caught my own assumption: <strong class="text-slate-950">its native messaging isn't used for conversation capture at all. It is used for multimodal analysis (shuttling images and video to external vision APIs).</strong> Its real reusable value is the WXT + MCP sidebar shell; its capture layer is the part you throw away.
+        </p>
+
+        <p>
+          The pattern that actually holds up in production, shipped today by <strong class="text-slate-950">Beacon/Asymptote</strong> (ChatGPT, Claude, Perplexity, Gemini) and scaled across 15 providers by <strong class="text-slate-950">Nowledge Mem Exchange</strong>, is neither brittle DOM scraping nor poking at Redux stores. It is <strong class="text-slate-950">main-world network stream teeing</strong>:
+        </p>
+
+        <ul class="list-disc pl-5 space-y-2.5 marker:text-teal-600">
+          <li>A main-world <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">fetch</code> interceptor tees the live response stream from endpoints like <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">POST /backend-api/f/conversation</code>.</li>
+          <li>ChatGPT streams a <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">delta_encoding: v1</code> Server-Sent Event feed where each frame patches a running document (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">add</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">append</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">replace</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">remove</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">patch</code>) rather than sending one finished block.</li>
+          <li>The adapter rebuilds the complete turn in real time, capturing the outbound prompt, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">conversation_id</code> / resume tokens (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">session.id</code>, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">gen_ai.conversation.id</code>), assembled assistant text, <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">web.run</code> search queries and results, the <strong class="text-slate-950">model that actually answered</strong> (often different from what you requested), and turn completion (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">message_stream_complete</code> or <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">[DONE]</code>).</li>
+          <li>Even if a user switches tabs or cancels mid-stream, a background JSON fetch reconciles the final answer before the service worker posts clean <strong class="text-slate-950">OTLP GenAI logs</strong> to a local collector.</li>
+        </ul>
+
+        <p>
+          <strong class="text-slate-950">Why product leaders should care:</strong> DOM scraping breaks on <em>cosmetic</em> UI shifts like a CSS rename, a layout tweak, or a virtualized list. Stream teeing breaks only on <em>protocol</em> changes. Yes, private chat APIs can still change, which means maintaining a small versioned adapter per provider. But managing a clean table of adapters (<strong class="text-slate-950">one interceptor core, one adapter per provider, one normalizer, one sink</strong>) is a solvable engineering cost; maintaining selector soup across 10 web apps is a slow death.
+        </p>
+
+        <p>Two bonus findings here make the browser route even stronger:</p>
+        <ol class="list-decimal pl-5 space-y-2.5 marker:text-teal-700 marker:font-bold">
+          <li><strong class="text-slate-950">Free historical backfill:</strong> Intercepting <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">chatgpt.com/backend-api/*</code> with <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">chrome.webRequest.onBeforeSendHeaders</code> captures the browser's live <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">Authorization</code> and <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">oai-*</code> headers, letting you paginate <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">GET /backend-api/conversations?offset={n}&amp;limit=28&amp;order=updated</code> and fetch full trees from <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">/conversation/{id}</code>. That works even on Team/Business plans where OpenAI has turned off built-in export.</li>
+          <li><strong class="text-slate-950">The Manifest V3 1 MB choke point:</strong> In MV3 native messaging (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">"nativeMessaging"</code> permission, absolute host path, exact <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">allowed_origins</code> with no wildcards in Chrome or <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">allowed_extensions</code> in Firefox), extensions can push <strong class="text-slate-950">64 MiB</strong> down to the host, <strong class="text-slate-950">but the host can only send 1 MB back</strong>. That single constraint dictates your architecture: use <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">runtime.connectNative()</code> to keep a local host alive and stream lightweight capture events <em>down</em>, while letting agents query your local MCP server <em>directly</em> over stdio/HTTP.</li>
+        </ol>
+
+        <h3 class="text-xl font-bold text-slate-950 pt-3">
+          Surprise 2: The ChatGPT macOS App Isn't Just Encrypted. Your Chats Aren't Even on Disk.
+        </h3>
+
+        <p>
+          When people ask how to capture native desktop AI apps, the default engineering reflex is either <em>"just tail its local SQLite database"</em> or <em>"put a local proxy in front of it."</em>
+        </p>
+
+        <p>I checked the actual surfaces on disk for the ChatGPT macOS app. Neither shortcut works:</p>
+
+        <!-- Responsive Surface Audit Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table class="w-full text-left border-collapse text-sm min-w-[540px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-mono uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4 font-semibold">Local Desktop Surface Checked</th>
+                <th class="py-3 px-4 font-semibold">What I Actually Found</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr>
+                <td class="py-3.5 px-4 font-mono text-xs text-slate-900 align-top">~/Library/Application Support/com.openai.chat</td>
+                <td class="py-3.5 px-4 leading-relaxed">Early builds stored plaintext logs; after July 2024 press coverage, OpenAI shipped encryption. (Bonus trap: the app's bundle ID is <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">com.openai.codex</code>, while data still sits under <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">com.openai.chat</code>.)</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-mono text-xs text-slate-900 align-top">~/Library/Application Support/Codex/Default/</td>
+                <td class="py-3.5 px-4 leading-relaxed">Full Chromium profile inspection (742 files across macOS and Windows) turned up <strong class="text-slate-950">zero conversation text</strong>.</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-mono text-xs text-slate-900 align-top">~/.codex/sqlite/codex-dev.db (<code class="text-[11px]">local_thread_catalog</code>)</td>
+                <td class="py-3.5 px-4 leading-relaxed">Has <code class="font-mono text-xs bg-slate-100 px-1 py-0.5 rounded">chatgpt</code> thread rows, but stores only <strong class="text-slate-950">titles, timestamps, and <code class="font-mono text-xs">conversation_origin</code></strong>, with no message bodies.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The text lives server-side. And because a closed consumer app hardcodes its endpoint and pins TLS, you cannot point a wire proxy like <code class="font-mono text-[0.86em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">tapes</code> at it without installing an invasive OS-level root CA, which breaks certificate pinning by design and is a non-starter for any serious product team.
+        </p>
+
+        <p>
+          That leaves <strong class="text-slate-950">OS Accessibility-tree polling</strong> as the only guaranteed local UI capture path, though I did find one genuinely intriguing wildcard inside the desktop bundle:
+        </p>
+
+        <ul class="list-disc pl-5 space-y-2 marker:text-teal-600">
+          <li>A <strong class="text-slate-950">bundled MCP server</strong> (<code class="font-mono text-[0.82em] bg-slate-200/70 px-1.5 py-0.5 rounded break-all">Application Support/Codex/executor-plugins/codex-app-tools/server.mjs</code>, 949 KB, complete with <code class="font-mono text-[0.82em] bg-slate-200/70 px-1 py-0.5 rounded">plugin.json</code> and <code class="font-mono text-[0.82em] bg-slate-200/70 px-1 py-0.5 rounded">.mcp.json</code>).</li>
+          <li>A <strong class="text-slate-950">computer-use Unix domain socket</strong> (<code class="font-mono text-[0.82em] bg-slate-200/70 px-1.5 py-0.5 rounded break-all">Group Containers/2DC432GLL2.com.openai.sky.CUAService/IPC/computeruse.sock</code>).</li>
+        </ul>
+
+        <p>
+          Both are undocumented and could be locked down. <strong class="text-slate-950">Still, if you're managing an engineering sprint, spend one hour probing those two sanctioned internal surfaces before spending two weeks maintaining a 1 Hz Accessibility poller.</strong>
+        </p>
+
+        <p>Click through the five capture layers below to see exactly where each method wins, where it hits a wall, and what it costs to maintain.</p>
+
+        <!-- WIDGET 2: 5-LAYER BOUNDARY EXPLORER -->
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 sm:p-6 my-6" id="rd001-w2">
+          <div class="mb-4">
+            <h4 class="text-base font-bold text-slate-950 mb-1">Interactive 5-Layer Capture Boundary Explorer</h4>
+            <p class="text-xs text-slate-500">Select any layer to inspect where it works, where it breaks, and the real-world maintenance bill.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-5">
+            <button type="button" class="w2-pill rounded-lg border px-3 py-2 text-xs font-semibold transition-all cursor-pointer bg-slate-900 text-white border-slate-900" data-layer="A">Layer A: Wire Proxy</button>
+            <button type="button" class="w2-pill rounded-lg border px-3 py-2 text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200" data-layer="B">Layer B: Log Tailing</button>
+            <button type="button" class="w2-pill rounded-lg border px-3 py-2 text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200" data-layer="C">Layer C: OS AX Poll</button>
+            <button type="button" class="w2-pill rounded-lg border px-3 py-2 text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200" data-layer="D">Layer D: Browser Stream Tee</button>
+            <button type="button" class="w2-pill rounded-lg border px-3 py-2 text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200" data-layer="E">Layer E: App MCP / IPC</button>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5" id="rd001-w2-panel"></div>
+        </div>
+
+        <h3 class="text-xl font-bold text-slate-950 pt-3">
+          Surprise 3: Almost Everyone Repeats the Wrong Myth About macOS Secure Input
+        </h3>
+
+        <p>
+          If you do fall back to macOS Accessibility polling (Layer C), you'll hear a confident warning across engineering forums: <em>"macOS Secure Input blocks all Accessibility API access."</em>
+        </p>
+
+        <p>
+          It turns out that's wrong in the exact way that matters if you're shipping a desktop tool. When an <code class="font-mono text-[0.86em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">NSSecureTextField</code> takes focus, macOS triggers <code class="font-mono text-[0.86em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">EnableSecureEventInput</code>. Here is the real line:
+        </p>
+
+        <ul class="list-disc pl-5 space-y-2 marker:text-teal-600">
+          <li><strong class="text-slate-950">What SEI blocks:</strong> Event taps and <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">CGEventPost</code> / <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">CGEventPostToPid</code>, meaning synthesized keystrokes and text-expander typing tools are blocked until focus leaves the password field.</li>
+          <li><strong class="text-slate-950">What SEI does <em>not</em> block:</strong> <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">AXUIElementCopyAttributeValue</code> reads and <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">AXUIElementSetAttributeValue</code> writes. Those pass through the <strong class="text-slate-950">Accessibility trust gate</strong> (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">AXIsProcessTrusted</code>), not the event-tap layer SEI guards.</li>
+        </ul>
+
+        <p>
+          So read-only AX polling survives Secure Input, but if you're planning a real product around it, factor in three practical realities right away:
+        </p>
+
+        <ol class="list-decimal pl-5 space-y-2.5 marker:text-teal-700 marker:font-bold">
+          <li><strong class="text-slate-950">Route via the frontmost app PID:</strong> Calling <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">AXUIElementCreateSystemWide()</code> for <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">kAXFocusedUIElementAttribute</code> throws <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">kAXErrorCannotComplete</code> (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">-25204</code>) on macOS 14 and 15. Always target the active app via <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">AXUIElementCreateApplication</code>.</li>
+          <li><strong class="text-slate-950">Forget the Mac App Store:</strong> Accessibility clients cannot run inside Apple's App Sandbox (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">com.apple.security.app-sandbox</code> must be <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">false</code>). Plan for notarized DMG or Homebrew distribution from day one.</li>
+          <li><strong class="text-slate-950">Expect SEI to stick:</strong> Background password managers routinely leave Secure Input stuck "on" even after you click away. Ship an <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">IsSecureEventInputEnabled()</code> watchdog, and explicitly skip password fields anyway out of basic security respect.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="sec-4" class="space-y-5 scroll-mt-20">
+        <h2 class="text-2xl sm:text-[1.65rem] font-bold tracking-tight text-slate-950 pt-6 border-t border-slate-200/80">
+          4. The Stack I'd Actually Bet On (Because Better Log Files Don't Move the Needle)
+        </h2>
+
+        <p>
+          Here is where I think a lot of technical conversations lose the plot, and why senior product leaders glaze over when engineers pitch "observability."
+        </p>
+
+        <p>
+          <strong class="text-slate-950">Nobody on a leadership team wakes up excited about a cleaner archive of old chat logs.</strong> If this architecture only gives you a slightly nicer search bar you forget to open, it isn't worth building.
+        </p>
+
+        <p>
+          The actual strategic payoff happens when you separate <strong class="text-slate-950">immutable capture</strong> from <strong class="text-slate-950">compounding distillation</strong>. It is what <code class="font-mono text-[0.86em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">papercomputeco/tapes</code> proves with its pure, idempotent deriver: <strong class="text-slate-950">capture raw once, project cleanly, and re-distill whenever models get smarter.</strong> Because you aren't baking your history into some startup's proprietary vector schema today, your team's daily AI interactions become a permanent, upgradeable asset.
+        </p>
+
+        <p>Click through each layer of the closed-loop stack below to see how raw cross-surface activity turns back into better agent execution.</p>
+
+        <!-- WIDGET 3: CLOSED-LOOP ARCHITECTURE -->
+        <div class="rounded-2xl bg-slate-900 text-slate-50 p-5 sm:p-6 my-6 shadow-md border border-slate-800" id="rd001-w3">
+          <div class="flex justify-between items-baseline flex-wrap gap-2 mb-5">
+            <h4 class="text-base font-bold text-white">The Closed Loop: Raw Cross-Surface Traces to Reusable Playbooks</h4>
+            <span class="font-mono text-[11px] text-slate-400">CLICK ANY LAYER TO INSPECT CONTRACT &amp; PAYOFF</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3.5">
+            <button type="button" class="w3-node rounded-xl border p-3.5 text-left transition-all cursor-pointer flex flex-col gap-1 border-teal-400 bg-teal-950/70 ring-1 ring-teal-400" data-stage="1">
+              <span class="font-mono text-[10px] font-bold text-teal-300">LAYER 01</span>
+              <span class="text-xs font-bold text-white">Multi-Surface Capture</span>
+              <span class="text-[11px] text-slate-300 leading-snug">CLI Logs + Browser Stream Tee + AX/IPC</span>
+            </button>
+            <button type="button" class="w3-node rounded-xl border p-3.5 text-left transition-all cursor-pointer flex flex-col gap-1 border-slate-700 bg-slate-800/90 hover:border-sky-400" data-stage="2">
+              <span class="font-mono text-[10px] font-bold text-teal-300">LAYER 02</span>
+              <span class="text-xs font-bold text-white">Immutable Spine</span>
+              <span class="text-[11px] text-slate-300 leading-snug">Append-Only JSONL &amp; raw_turns</span>
+            </button>
+            <button type="button" class="w3-node rounded-xl border p-3.5 text-left transition-all cursor-pointer flex flex-col gap-1 border-slate-700 bg-slate-800/90 hover:border-sky-400" data-stage="3">
+              <span class="font-mono text-[10px] font-bold text-teal-300">LAYER 03</span>
+              <span class="text-xs font-bold text-white">Query &amp; Context Engine</span>
+              <span class="text-[11px] text-slate-300 leading-snug">DuckDB OTel + FTS5 Compression</span>
+            </button>
+            <button type="button" class="w3-node rounded-xl border p-3.5 text-left transition-all cursor-pointer flex flex-col gap-1 border-slate-700 bg-slate-800/90 hover:border-sky-400" data-stage="4">
+              <span class="font-mono text-[10px] font-bold text-teal-300">LAYER 04</span>
+              <span class="text-xs font-bold text-white">Vault &amp; Skill Distillation</span>
+              <span class="text-[11px] text-slate-300 leading-snug">PFSM Skills + Spatial Canvas</span>
+            </button>
+          </div>
+
+          <div class="text-[11px] font-mono text-slate-400 text-center py-2 px-3 rounded-lg border border-dashed border-slate-700 mb-4">
+            &#8634; THE COMPOUNDING LOOP: Installed Skills shape future runs &rarr; generating richer traces back into Layer 01
+          </div>
+
+          <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4" id="rd001-w3-detail"></div>
+        </div>
+
+        <h3 class="text-xl font-bold text-slate-950 pt-3">
+          The Real Prize: Two Very Different Ways to Turn Traces Into Skills
+        </h3>
+
+        <p>
+          Digging into both live repos and recent papers sharpened a distinction I hadn't fully appreciated before: <strong class="text-slate-950">"distilling a skill" actually means two completely different things</strong>, and your product needs to know which one it's after.
+        </p>
+
+        <ol class="list-decimal pl-5 space-y-3 marker:text-teal-700 marker:font-bold">
+          <li>
+            <strong class="text-slate-950">Capturing Taste &amp; Judgment (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">titanwings/distilly</code> &amp; <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">Trace2Skill</code>):</strong>
+            <ul class="list-disc pl-5 mt-2 space-y-1.5 marker:text-slate-400">
+              <li><code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">distilly</code> takes chats, documents, and interviews and compiles a source-grounded <strong class="text-slate-950">Person Profile</strong> packaged as a portable Agent Skill across eight agent hosts. That gives you <em>voice and decision heuristics</em>, not rigid step-by-step workflows.</li>
+              <li>On the algorithmic side, <strong class="text-slate-950">Trace2Skill</strong> (arXiv <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">2603.25158</code>) runs a self-contained loop where the same model (<span class="font-serif italic">&pi;<sub>&theta;</sub></span>) generates parallel success (<span class="font-serif italic">T<sup>+</sup></span>) and failure (<span class="font-serif italic">T<sup>&minus;</sup></span>) trajectories, spins up independent analyst sub-agents to propose targeted patches, and merges them via programmatic conflict detection into a clean prose skill directory (<span class="font-serif italic">S<sup>*</sup></span>).</li>
+            </ul>
+          </li>
+          <li>
+            <strong class="text-slate-950">Capturing Repeatable Procedures (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">activeloopai/hivemind</code> &amp; <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">Skill-DisCo</code>):</strong>
+            <ul class="list-disc pl-5 mt-2 space-y-1.5 marker:text-slate-400">
+              <li><code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">hivemind</code> puts the product pitch in one sentence (<em>"turns your traces into reusable skills"</em> over Postgres and embeddings), while <strong class="text-slate-950">Skill-DisCo</strong> (arXiv <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">2606.26669</code>) lays out the actual mechanics for executable workflows: transpiling raw traces into intermediate programs, segmenting subgoals, clustering fragments with shared parameterized control flow, extracting approximate <strong class="text-slate-950">Probabilistic Finite State Machine (PFSM)</strong> subgraphs, and compiling callable, verifiable procedures.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <p>
+          Notice how everything locks together here: <strong class="text-slate-950">the <code class="font-mono text-[0.86em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">event.sequence</code>-ordered ledger from Layer 2 is the exact input Skill-DisCo's control-flow clustering needs.</strong> Package those outputs into <strong class="text-slate-950"><code class="font-mono text-[0.86em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">obsidianmd/obsidian-skills</code></strong> (open Markdown, Bases, and spatial <strong class="text-slate-950">JSON Canvas</strong> files across Claude, ChatGPT, and local vaults) and put <strong class="text-slate-950"><code class="font-mono text-[0.86em] bg-slate-200/70 px-1.5 py-0.5 rounded-md">iwe-org/iwe</code></strong> (a fast Rust LSP/MCP Markdown graph) on top. Suddenly, last week's research and debugging sessions stop sitting in a graveyard of old tabs and actively shape how your agents run on Monday.
+        </p>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="sec-5" class="space-y-5 scroll-mt-20">
+        <h2 class="text-2xl sm:text-[1.65rem] font-bold tracking-tight text-slate-950 pt-6 border-t border-slate-200/80">
+          5. A Quick Cheat Sheet: How to Cut Through AI Slop When Doing Your Own Research
+        </h2>
+
+        <p>
+          One of my favorite side-effects of doing audits like this is building a sharper vocabulary. Most product teams waste hours evaluating mediocre AI tools simply because they search with consumer buzzwords instead of infrastructure words.
+        </p>
+
+        <p>Next time you're researching this space, or sitting across from a vendor pitching "enterprise AI memory", swap your vocabulary:</p>
+
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4 text-sm shadow-sm">
+          <div>
+            <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-1.5">Skip these (90%+ wrapper noise)</div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-xs bg-rose-50 text-rose-800 border border-rose-200/70 px-2.5 py-1 rounded-md">personal-ai-assistant</span>
+              <span class="font-mono text-xs bg-rose-50 text-rose-800 border border-rose-200/70 px-2.5 py-1 rounded-md">ai-companion</span>
+              <span class="font-mono text-xs bg-rose-50 text-rose-800 border border-rose-200/70 px-2.5 py-1 rounded-md">desktop-pet</span>
+              <span class="font-mono text-xs bg-rose-50 text-rose-800 border border-rose-200/70 px-2.5 py-1 rounded-md">broad ai-memory lists</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100">
+            <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-teal-700 mb-1.5">Search these instead</div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-xs bg-teal-50 text-teal-900 border border-teal-200/70 px-2.5 py-1 rounded-md">agent-observability</span>
+              <span class="font-mono text-xs bg-teal-50 text-teal-900 border border-teal-200/70 px-2.5 py-1 rounded-md">agentops</span>
+              <span class="font-mono text-xs bg-teal-50 text-teal-900 border border-teal-200/70 px-2.5 py-1 rounded-md">context-engineering</span>
+              <span class="font-mono text-xs bg-teal-50 text-teal-900 border border-teal-200/70 px-2.5 py-1 rounded-md">session-telemetry</span>
+              <span class="font-mono text-xs bg-teal-50 text-teal-900 border border-teal-200/70 px-2.5 py-1 rounded-md">native-messaging</span>
+              <span class="font-mono text-xs bg-teal-50 text-teal-900 border border-teal-200/70 px-2.5 py-1 rounded-md">accessibility-api + macos</span>
+              <span class="font-mono text-xs bg-teal-50 text-teal-900 border border-teal-200/70 px-2.5 py-1 rounded-md">trace-to-skill</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100">
+            <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-2">Ask vendors about these exact fields</div>
+            <ul class="space-y-2 text-slate-700">
+              <li><code class="font-mono text-xs font-semibold bg-slate-100 text-slate-900 px-1.5 py-0.5 rounded">OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT</code> (<code class="font-mono text-[11px]">NO_CONTENT</code>, <code class="font-mono text-[11px]">SPAN_ONLY</code>, <code class="font-mono text-[11px]">EVENT_ONLY</code>, <code class="font-mono text-[11px]">SPAN_AND_EVENT</code>): the clean governance switch for payload retention.</li>
+              <li><code class="font-mono text-xs font-semibold bg-slate-100 text-slate-900 px-1.5 py-0.5 rounded">session_id &rarr; trace_id &rarr; prompt.id &rarr; event.sequence</code>: the four-field spine used by Claude Code and OpenTelemetry GenAI semantic conventions.</li>
+              <li><code class="font-mono text-xs font-semibold bg-slate-100 text-slate-900 px-1.5 py-0.5 rounded">raw_turns</code> and <code class="font-mono text-xs font-semibold bg-slate-100 text-slate-900 px-1.5 py-0.5 rounded">delta_encoding: v1</code>: the difference between a durable event pipeline and a fragile UI scraper.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          If a vendor or internal proposal talks exclusively in "magical persistent memory" buzzwords and can't explain how they handle schema durability, secret redaction, or context bloat, you just saved yourself a quarter of wasted integration work.
+        </p>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="sec-6" class="space-y-5 scroll-mt-20">
+        <h2 class="text-2xl sm:text-[1.65rem] font-bold tracking-tight text-slate-950 pt-6 border-t border-slate-200/80">
+          6. My Verdict: What I'd Install, What I'd Copy, and What I'd Ignore
+        </h2>
+
+        <p>Before you kick off an internal build, keep three non-negotiable guardrails on your whiteboard:</p>
+
+        <ul class="list-disc pl-5 space-y-2.5 marker:text-teal-600">
+          <li><strong class="text-slate-950">Redact on read by default:</strong> Follow <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">ai-observer</code>'s posture (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">AI_OBSERVER_REDACT=secrets</code>) so API keys and internal tokens never bleed into agent queries or distilled skills.</li>
+          <li><strong class="text-slate-950">Watch out for silent double-counting:</strong> If you run both an OTLP stream and a file watcher, key sessions by their plain <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">.jsonl</code> path across zstd compression boundaries, and ignore live <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">.jsonl.zst</code> events since compressed frames can't seek cleanly.</li>
+          <li><strong class="text-slate-950">Guard your context window like cash:</strong> Never dump raw telemetry straight into prompts. Put SQLite FTS5 compression (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">context-mode</code>) and prompt-cache awareness (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">magic-context</code>) in front of retrieval, or your observability layer will quietly wreck your token margins.</li>
+        </ul>
+
+        <p>
+          Here is my unfiltered triage across everything I audited. Filter by what to install immediately, what to steal as a design pattern, and what to walk past.
+        </p>
+
+        <!-- WIDGET 4: TRIAGE MATRIX -->
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 sm:p-6 my-6" id="rd001-w4">
+          <div class="flex justify-between items-center flex-wrap gap-3 mb-4">
+            <h4 class="text-base font-bold text-slate-950">My Triage Matrix: Install, Steal the Pattern, or Walk Past</h4>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="w4-btn rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer bg-slate-900 text-white border-slate-900" data-f="all">All (13)</button>
+              <button type="button" class="w4-btn rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-700 border-slate-200 hover:border-slate-900" data-f="adopt">Adopt Now (4)</button>
+              <button type="button" class="w4-btn rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-700 border-slate-200 hover:border-slate-900" data-f="copy">Copy Pattern (5)</button>
+              <button type="button" class="w4-btn rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-700 border-slate-200 hover:border-slate-900" data-f="skip">Skip &amp; Why (4)</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-[13px] min-w-[560px]">
+              <thead>
+                <tr class="bg-slate-50 border-b-2 border-slate-200 text-[11px] font-mono uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-3 w-[24%]">Tool / Approach</th>
+                  <th class="py-2.5 px-3 w-[18%]">Layer</th>
+                  <th class="py-2.5 px-3 w-[15%]">Verdict</th>
+                  <th class="py-2.5 px-3 w-[43%]">My Take</th>
+                </tr>
+              </thead>
+              <tbody id="rd001-w4-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 class="text-xl font-bold text-slate-950 pt-3">
+          If I Were Standing This Up for a Product Team on Monday Morning
+        </h3>
+
+        <p>
+          If you want the shortest path from reading this brief to actually having a working system, here is the exact four-step order I'd run:
+        </p>
+
+        <ol class="list-decimal pl-5 space-y-3 marker:text-teal-700 marker:font-bold">
+          <li><strong class="text-slate-950">Take the free wins on Day 1:</strong> Drop in <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">tobilg/ai-observer</code> to collect Claude Code, Codex CLI, and Gemini CLI logs into DuckDB with <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">secrets</code> redaction turned on, and pair it with <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">mksglu/context-mode</code> so verbose outputs stop eating your context budget. Don't waste an afternoon trying to proxy closed desktop apps.</li>
+          <li><strong class="text-slate-950">Spend one hour probing before writing an AX poller:</strong> Check the ChatGPT/Codex desktop bundle's <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">server.mjs</code> and <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">computeruse.sock</code> first. If they're locked down, fall back to a lean, non-sandboxed macOS Accessibility poller routed through frontmost app PIDs (<code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">AXUIElementCreateApplication</code>) with an <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">IsSecureEventInputEnabled()</code> watchdog, accepting clean rendered text as a pragmatic fallback.</li>
+          <li><strong class="text-slate-950">Build one clean MV3 browser extension for web chats:</strong> Pair <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">deepseek-pp</code>'s WXT multi-browser shell with Beacon's <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">delta_encoding: v1</code> SSE stream tee, wire up <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">webRequest.onBeforeSendHeaders</code> for historical backfill, and push small normalized JSONL turns down through <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">runtime.connectNative()</code> into your local DuckDB spine.</li>
+          <li><strong class="text-slate-950">Close the loop into reusable playbooks:</strong> Put <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">iwe</code> on top of your local Markdown vault, cluster your <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">event.sequence</code>-ordered logs using Skill-DisCo's control-flow extraction pattern, and package the winners via <code class="font-mono text-[0.84em] bg-slate-200/70 px-1 py-0.5 rounded">obsidian-skills</code> (including JSON Canvas views) so every week of team work sharpens next week's agents.</li>
+        </ol>
+      </section>
+
+      <!-- Sign-off Footer -->
+      <footer class="pt-8 border-t border-slate-200">
+        <div class="rounded-2xl bg-slate-900 text-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="font-mono text-xs text-teal-400 font-semibold">NITISH-LABS · FIELD LOG #001</div>
+            <p class="text-sm leading-relaxed text-slate-300">
+              That's R&amp;D Brief #001 from Nitish-Labs. If you're building AI workflows for a product team, or if you've probed the ChatGPT desktop app's <code class="font-mono text-xs bg-slate-800 text-teal-300 px-1.5 py-0.5 rounded">server.mjs</code> or <code class="font-mono text-xs bg-slate-800 text-teal-300 px-1.5 py-0.5 rounded">computeruse.sock</code> and found something interesting, I'd genuinely love to compare notes.
+            </p>
+          </div>
+          <a href="#top" class="shrink-0 inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-4 py-2.5 transition-colors">
+            Back to top &uarr;
+          </a>
+        </div>
+      </footer>
+
+    </article>
+  </main>
+
+  <!-- Interactive Scripts for All 4 Widgets + Reading Progress + Copy Utility -->
+  <script>
+    (function () {
+      try {
+        /* -------------------------------------------------------
+           1. Reading Progress Bar
+        ------------------------------------------------------- */
+        var progressBar = document.getElementById('reading-progress');
+        function updateProgress() {
+          var scrollTop = window.scrollY || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+          if (progressBar) progressBar.style.width = pct + '%';
+        }
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        updateProgress();
+
+        /* -------------------------------------------------------
+           2. Copy Executive Summary Utility (execCommand safe)
+        ------------------------------------------------------- */
+        var copyBtn = document.getElementById('copy-link-btn');
+        var toastBox = document.getElementById('toast-box');
+        var toastText = document.getElementById('toast-text');
+        var toastTimer = null;
+
+        function showToast(msg) {
+          if (!toastBox || !toastText) return;
+          toastText.textContent = msg;
+          toastBox.classList.remove('hidden');
+          toastBox.classList.add('flex');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toastBox.classList.add('hidden');
+            toastBox.classList.remove('flex');
+          }, 2600);
+        }
+
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            var summary = "Nitish-Labs R&D Brief #001: I audited 13,689 AI repos across openclaw (10,820) and ai-memory (2,869). ~95% of AI memory tools only cover CLI coding agents. The winning multi-surface stack pairs ai-observer (DuckDB) + context-mode (FTS5 compression) + MV3 SSE stream teeing + Skill-DisCo distillation packaged via obsidian-skills.";
+            var ta = document.createElement('textarea');
+            ta.value = summary;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand('copy');
+              showToast('Brief executive summary copied');
+            } catch (err) {
+              showToast('Unable to copy in this browser');
+            }
+            document.body.removeChild(ta);
+          });
+        }
+
+        /* -------------------------------------------------------
+           3. Widget 1: Audit Funnel Cluster Explorer
+        ------------------------------------------------------- */
+        var w1Data = {
+          economy: [
+            { repo: "mksglu/context-mode", tag: "Adopt", desc: "Local plugin that keeps verbose tool outputs and logs out of active LLM context via sandboxed SQLite FTS5 indexing.", meta: "Why it matters: ~99% median output compression" },
+            { repo: "cortexkit/magic-context", tag: "Reference", desc: "Self-managing unbounded memory built explicitly around prompt-cache awareness and latency economics.", meta: "Why it matters: Protects prompt-cache hit rates" }
+          ],
+          telemetry: [
+            { repo: "tobilg/ai-observer", tag: "Adopt", desc: "Single-binary Go OTLP collector and local log watcher backed by DuckDB with 8 read-only MCP query tools.", meta: "Why it matters: Solves CLI telemetry + PII redaction" },
+            { repo: "papercomputeco/tapes", tag: "Pattern", desc: "Transparent loopback proxy writing immutable, content-addressable raw_turns with pure idempotent trace projection.", meta: "Why it matters: Gold-standard append-only spine" }
+          ],
+          bridges: [
+            { repo: "Beacon / Asymptote", tag: "Pattern", desc: "MV3 browser extension teeing live SSE streams (delta_encoding: v1) across ChatGPT, Claude, Perplexity, and Gemini.", meta: "Why it matters: Survives cosmetic UI changes" },
+            { repo: "zhu1090093659/deepseek-pp", tag: "Shell Only", desc: "WXT multi-browser extension with MCP sidebar and export tooling. Borrow the extension shell; replace its capture layer.", meta: "Why it matters: Proven Chrome/Edge/Firefox shell" },
+            { repo: "macOS AX + App IPC", tag: "Custom", desc: "PID-targeted AXUIElement polling (with SEI watchdog) or probing bundled app MCP/IPC sockets for closed desktop apps.", meta: "Why it matters: Only local route for ChatGPT app" }
+          ],
+          distill: [
+            { repo: "iwe-org/iwe", tag: "Adopt", desc: "Local-first Rust Markdown knowledge graph exposing LSP, CLI, and MCP natively over plain-text PKM vaults.", meta: "Why it matters: Fast semantic vault query layer" },
+            { repo: "Graphify-Labs/graphify", tag: "Reference", desc: "Tree-sitter + AST + Leiden clustering turned into an MCP-exposed codebase knowledge graph.", meta: "Why it matters: 'Interpret later' applied to code" },
+            { repo: "obsidianmd/obsidian-skills", tag: "Adopt", desc: "Official agent packaging target for Markdown, Bases, JSON Canvas, and Defuddle across major agent hosts.", meta: "Why it matters: Spatial vault output format" },
+            { repo: "titanwings/distilly", tag: "Reference", desc: "Distills chats, docs, and interviews into source-grounded Person Profiles packaged as portable Agent Skills.", meta: "Why it matters: Captures voice & judgment" },
+            { repo: "activeloopai/hivemind", tag: "Reference", desc: "Postgres + embeddings pipeline that directly converts raw execution traces into reusable operational skills.", meta: "Why it matters: Direct trace-to-skill thesis" }
+          ]
+        };
+
+        var w1Grid = document.getElementById('rd001-w1-grid');
+        var w1Tabs = document.querySelectorAll('.w1-tab');
+
+        function renderW1(key) {
+          var items = w1Data[key] || [];
+          w1Grid.innerHTML = items.map(function (i) {
+            return '<div class="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-col gap-2">' +
+              '<div class="flex justify-between items-center gap-2">' +
+              '<span class="font-mono text-xs font-bold text-slate-900 break-all">' + i.repo + '</span>' +
+              '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0">' + i.tag + '</span>' +
+              '</div>' +
+              '<p class="text-xs leading-relaxed text-slate-600">' + i.desc + '</p>' +
+              '<div class="text-[11px] font-semibold text-teal-700 mt-auto pt-2 border-t border-dashed border-slate-200">' + i.meta + '</div>' +
+              '</div>';
+          }).join('');
+        }
+
+        w1Tabs.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            w1Tabs.forEach(function (b) {
+              b.className = 'w1-tab rounded-full border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer bg-white text-slate-700 border-slate-300 hover:border-slate-900';
+            });
+            btn.className = 'w1-tab rounded-full border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer bg-slate-900 text-white border-slate-900';
+            renderW1(btn.getAttribute('data-cluster'));
+          });
+        });
+        renderW1('economy');
+
+        /* -------------------------------------------------------
+           4. Widget 2: 5-Layer Capture Boundary Explorer
+        ------------------------------------------------------- */
+        var w2Layers = {
+          A: {
+            name: "Layer A: Wire-Level Loopback Proxy (tapes)",
+            mech: "JIT loopback proxy (:8080) -> immutable raw_turns -> idempotent deriver",
+            fid: "Fidelity: Highest (Byte-for-Byte)",
+            mnt: "Maintenance: Low",
+            works: "CLI agents and SDKs honoring base_url overrides (Claude Code, Codex CLI, Cursor, OpenAI-compatible clients).",
+            fails: "Closed consumer desktop apps with hardcoded endpoints and TLS certificate pinning (e.g., ChatGPT macOS app).",
+            gotcha: "Hard rule: Proxy capture requires the client's cooperation. Don't burn cycles trying to force OS-wide MITM proxies onto closed consumer apps."
+          },
+          B: {
+            name: "Layer B: Native Local Log Tailing (ai-observer watch)",
+            mech: "fsnotify incremental watcher -> unbounded jsonlLines reader -> DuckDB",
+            fid: "Fidelity: High (Harness Record)",
+            mnt: "Maintenance: Very Low",
+            works: "Tools persisting local transcripts: Claude Code (~/.claude/**/*.jsonl), Codex CLI (.jsonl + .jsonl.zst), Gemini CLI (session-*.json).",
+            fails: "Any desktop or cloud surface that stores no local message bodies (ChatGPT macOS app) or emits OTLP-only without disk writes.",
+            gotcha: "Hard-won detail: Never use Go's bufio.Scanner (session lines hit multiple MBs), and skip live .zst events when Codex compresses 7-day rollouts so you don't double-count."
+          },
+          C: {
+            name: "Layer C: macOS Accessibility-Tree Polling",
+            mech: "Frontmost App PID -> AXUIElementCreateApplication -> kAXFocusedUIElementAttribute",
+            fid: "Fidelity: Medium (Rendered Text)",
+            mnt: "Maintenance: Medium-High",
+            works: "Any native macOS GUI application (including the ChatGPT desktop app) when no local transcript or API hook exists.",
+            fails: "Mac App Store sandboxed apps (requires app-sandbox = false) and rich metadata (loses conversation_id, model version, and tool calls).",
+            gotcha: "SEI boundary: EnableSecureEventInput blocks keystroke synthesis (CGEventPost), NOT AX attribute reads. Still, ship an IsSecureEventInputEnabled() watchdog because SEI frequently gets stuck."
+          },
+          D: {
+            name: "Layer D: Browser Main-World Stream Teeing",
+            mech: "Main-world fetch hook -> SSE delta_encoding: v1 patch rebuilder -> MV3 connectNative()",
+            fid: "Fidelity: High (Full Stream + Metadata)",
+            mnt: "Maintenance: Medium (Versioned Adapters)",
+            works: "Web chat interfaces (ChatGPT, Claude, Perplexity, Gemini, plus 10+ other providers) with webRequest header-based historical backfill.",
+            fails: "Native desktop apps and terminal agents outside the browser runtime.",
+            gotcha: "MV3 transport cap: Host->Extension is capped at 1 MB (vs 64 MiB Extension->Host). Push capture events down through native messaging, and query MCP directly from agents."
+          },
+          E: {
+            name: "Layer E: Bundled App MCP Server & IPC Socket",
+            mech: "executor-plugins/codex-app-tools/server.mjs (949 KB) & CUAService/IPC/computeruse.sock",
+            fid: "Fidelity: Potentially High (Structured)",
+            mnt: "Maintenance: Unknown (Probe First)",
+            works: "The ChatGPT / Codex desktop runtime, if internal endpoints expose read-accessible conversation or tool state.",
+            fails: "Undocumented internal contracts that may be permission-locked or altered across releases.",
+            gotcha: "Management ROI rule: Spend 1 hour probing these internal surfaces before committing weeks to building and maintaining a 1 Hz Accessibility-tree poller."
+          }
+        };
+
+        var w2Panel = document.getElementById('rd001-w2-panel');
+        var w2Pills = document.querySelectorAll('.w2-pill');
+
+        function renderW2(k) {
+          var d = w2Layers[k];
+          w2Panel.innerHTML =
+            '<div class="flex justify-between items-start flex-wrap gap-3 pb-3.5 mb-3.5 border-b border-slate-200">' +
+            '<div><h5 class="text-sm sm:text-base font-bold text-slate-950">' + d.name + '</h5>' +
+            '<div class="font-mono text-[11px] text-slate-500 mt-1 break-all">' + d.mech + '</div></div>' +
+            '<div class="flex flex-wrap gap-1.5">' +
+            '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">' + d.fid + '</span>' +
+            '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">' + d.mnt + '</span>' +
+            '</div></div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+            '<div class="rounded-lg bg-white border border-slate-200 p-3.5">' +
+            '<div class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Where It Works</div>' +
+            '<p class="text-xs leading-relaxed text-slate-700">' + d.works + '</p></div>' +
+            '<div class="rounded-lg bg-white border border-slate-200 p-3.5">' +
+            '<div class="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Where It Breaks</div>' +
+            '<p class="text-xs leading-relaxed text-slate-700">' + d.fails + '</p></div>' +
+            '</div>' +
+            '<div class="mt-3.5 rounded-r-lg border-l-4 border-orange-500 bg-orange-50 px-3.5 py-2.5 text-xs text-orange-950 leading-relaxed">' +
+            '<strong>Critical Detail:</strong> ' + d.gotcha + '</div>';
+        }
+
+        w2Pills.forEach(function (p) {
+          p.addEventListener('click', function () {
+            w2Pills.forEach(function (x) {
+              x.className = 'w2-pill rounded-lg border px-3 py-2 text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
+            });
+            p.className = 'w2-pill rounded-lg border px-3 py-2 text-xs font-semibold transition-all cursor-pointer bg-slate-900 text-white border-slate-900';
+            renderW2(p.getAttribute('data-layer'));
+          });
+        });
+        renderW2('A');
+
+        /* -------------------------------------------------------
+           5. Widget 3: Closed-Loop Architecture Inspector
+        ------------------------------------------------------- */
+        var w3Stages = {
+          1: {
+            comp: "CLI OTel/Log Tailing (ai-observer watch, tapesctl) + Browser MV3 Stream Tee (Beacon adapter pattern) + macOS PID-targeted AX poller or probed app MCP/IPC.",
+            contract: "POST /backend-api/f/conversation (delta_encoding: v1 SSE)\n~/.claude/**/*.jsonl | ~/.codex/**/*.jsonl(.zst)\nAXUIElementCreateApplication(frontmost_pid)",
+            econ: "Ditches heavy 24/7 video OCR. Captures structured turns and actual answering models inside a lightweight background daemon footprint."
+          },
+          2: {
+            comp: "Append-only, content-addressable raw_turns ledger with a pure, idempotent deriver projecting sessions -> traces -> spans (tapes model).",
+            contract: "session_id -> trace_id -> prompt.id -> event.sequence\nOTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT\n(NO_CONTENT | SPAN_ONLY | EVENT_ONLY | SPAN_AND_EVENT)",
+            econ: "Zero vendor or schema lock-in. Because raw events stay immutable and ordered, you can re-derive views and re-distill skills whenever models improve."
+          },
+          3: {
+            comp: "Single-binary Go OTLP collector on ports 4317/4318 backed by DuckDB (tobilg/ai-observer) + sandboxed SQLite FTS5 output compression (mksglu/context-mode) + cache-aware routing (cortexkit/magic-context).",
+            contract: "MCP Read Tools: search_conversations, list_sessions,\nget_transcript, usage_summary, query_metrics\nAI_OBSERVER_REDACT=secrets",
+            econ: "Protects your token bill: context-mode cuts verbose tool output by ~99% median, keeping telemetry out of active prompts while preserving prompt-cache prefixes."
+          },
+          4: {
+            comp: "Local-first Rust Markdown graph (iwe-org/iwe), AST clustering (graphify), judgment profiling (distilly), procedural extraction (Trace2Skill & Skill-DisCo), packaged via obsidian-skills.",
+            contract: "Trace2Skill (arXiv 2603.25158): prose skill patches\nSkill-DisCo (arXiv 2606.26669): PFSM executable skills\nTarget: Markdown, Bases, JSON Canvas across agent hosts",
+            econ: "Turns passive daily chat exhaust into repeatable team habits, shipping verifiable, cross-host skills rather than dead archive folders."
+          }
+        };
+
+        var w3Detail = document.getElementById('rd001-w3-detail');
+        var w3Nodes = document.querySelectorAll('.w3-node');
+
+        function renderW3(s) {
+          var d = w3Stages[s];
+          w3Detail.innerHTML =
+            '<div class="grid grid-cols-1 md:grid-cols-3 gap-4">' +
+            '<div><div class="font-mono text-[10px] font-bold uppercase tracking-wider text-teal-300 mb-1.5">Core Components</div>' +
+            '<p class="text-xs leading-relaxed text-slate-200">' + d.comp + '</p></div>' +
+            '<div><div class="font-mono text-[10px] font-bold uppercase tracking-wider text-teal-300 mb-1.5">Data Contract &amp; Schema</div>' +
+            '<code class="block font-mono text-[11px] bg-slate-950/90 text-sky-300 p-2.5 rounded-lg leading-relaxed break-words">' + d.contract.replace(/\n/g, '<br>') + '</code></div>' +
+            '<div><div class="font-mono text-[10px] font-bold uppercase tracking-wider text-teal-300 mb-1.5">Product &amp; Cost Payoff</div>' +
+            '<p class="text-xs leading-relaxed text-slate-200">' + d.econ + '</p></div>' +
+            '</div>';
+        }
+
+        w3Nodes.forEach(function (n) {
+          n.addEventListener('click', function () {
+            w3Nodes.forEach(function (x) {
+              x.className = 'w3-node rounded-xl border p-3.5 text-left transition-all cursor-pointer flex flex-col gap-1 border-slate-700 bg-slate-800/90 hover:border-sky-400';
+            });
+            n.className = 'w3-node rounded-xl border p-3.5 text-left transition-all cursor-pointer flex flex-col gap-1 border-teal-400 bg-teal-950/70 ring-1 ring-teal-400';
+            renderW3(n.getAttribute('data-stage'));
+          });
+        });
+        renderW3('1');
+
+        /* -------------------------------------------------------
+           6. Widget 4: Filterable Decision Triage Matrix
+        ------------------------------------------------------- */
+        var w4Rows = [
+          { name: "tobilg/ai-observer", layer: "CLI Telemetry & Query", f: "adopt", lbl: "Adopt Now", why: "Solved single-binary OTLP + fsnotify + DuckDB + 8 read-only MCP tools with secrets redaction and .zst rollout handling. Don't rebuild this." },
+          { name: "mksglu/context-mode", layer: "Context Economy", f: "adopt", lbl: "Adopt Now", why: "Keeps verbose tool logs out of active prompts (~99% median compression via SQLite FTS5). Immediate token-bill ROI." },
+          { name: "iwe-org/iwe", layer: "Vault Knowledge Graph", f: "adopt", lbl: "Adopt Now", why: "Fast local-first Rust LSP/CLI/MCP layer turning plain Markdown vaults into an agent-queryable semantic graph." },
+          { name: "obsidianmd/obsidian-skills", layer: "Skill Packaging", f: "adopt", lbl: "Adopt Now", why: "Clean portable output format (Markdown, Bases, JSON Canvas) supported natively across major agent hosts." },
+          { name: "papercomputeco/tapes", layer: "Telemetry Spine", f: "copy", lbl: "Copy Pattern", why: "Steal its immutable raw_turns ledger and pure idempotent deriver for CLI/SDK lanes; just don't force it onto closed desktop apps." },
+          { name: "Beacon SSE Adapter", layer: "Browser Capture", f: "copy", lbl: "Copy Pattern", why: "Copy the main-world fetch tee + delta_encoding: v1 SSE patch rebuilder and webRequest header backfill over MV3 connectNative()." },
+          { name: "Skill-DisCo / Trace2Skill", layer: "Skill Distillation", f: "copy", lbl: "Copy Pattern", why: "Use Trace2Skill for prose guidance and Skill-DisCo's PFSM control-flow clustering over event.sequence logs for verifiable procedures." },
+          { name: "cortexkit/magic-context", layer: "Cache Economics", f: "copy", lbl: "Copy Pattern", why: "Adopt prompt-cache-aware context management early so growing session history doesn't quietly blow up latency and API spend." },
+          { name: "distilly / hivemind", layer: "Distillation Layer", f: "copy", lbl: "Copy Pattern", why: "Great product blueprints separating judgment/voice modeling (distilly) from procedural trace extraction (hivemind)." },
+          { name: "CLI-only memory wrappers", layer: "Memory Plugins", f: "skip", lbl: "Skip & Why", why: "claude-mem, cognee, supermemory, Memori, and honcho hook coding terminals only, leaving browser and desktop workflows completely blind." },
+          { name: "screenpipe / Recall", layer: "Screen OCR", f: "skip", lbl: "Skip & Why", why: "Too heavy on RAM, noisy pixel scraping, and commercial licensing friction for a lean local daemon stack." },
+          { name: "Local MITM Desktop Proxy", layer: "Desktop Capture", f: "skip", lbl: "Skip & Why", why: "Closed consumer desktop apps hardcode endpoints and pin TLS; OS-wide root CA interception is invasive and brittle." },
+          { name: "DOM-Scraping Extensions", layer: "Browser Capture", f: "skip", lbl: "Skip & Why", why: "Breaks on routine cosmetic CSS and virtualized list changes. Main-world stream teeing is strictly lower maintenance." }
+        ];
+
+        var w4Body = document.getElementById('rd001-w4-body');
+        var w4Btns = document.querySelectorAll('.w4-btn');
+
+        function badgeStyle(f) {
+          if (f === 'adopt') return 'bg-emerald-100 text-emerald-800';
+          if (f === 'copy') return 'bg-blue-100 text-blue-800';
+          return 'bg-rose-100 text-rose-800';
+        }
+
+        function renderW4(f) {
+          var list = f === 'all' ? w4Rows : w4Rows.filter(function (r) { return r.f === f; });
+          w4Body.innerHTML = list.map(function (r) {
+            return '<tr class="hover:bg-slate-50/70 transition-colors">' +
+              '<td class="py-3 px-3 font-mono font-bold text-slate-900 align-top">' + r.name + '</td>' +
+              '<td class="py-3 px-3 text-slate-600 align-top">' + r.layer + '</td>' +
+              '<td class="py-3 px-3 align-top"><span class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-bold whitespace-nowrap ' + badgeStyle(r.f) + '">' + r.lbl + '</span></td>' +
+              '<td class="py-3 px-3 text-slate-700 leading-relaxed align-top">' + r.why + '</td>' +
+              '</tr>';
+          }).join('');
+        }
+
+        w4Btns.forEach(function (b) {
+          b.addEventListener('click', function () {
+            w4Btns.forEach(function (x) {
+              x.className = 'w4-btn rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer bg-slate-100 text-slate-700 border-slate-200 hover:border-slate-900';
+            });
+            b.className = 'w4-btn rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer bg-slate-900 text-white border-slate-900';
+            renderW4(b.getAttribute('data-f'));
+          });
+        });
+        renderW4('all');
+
+      } catch (e) {
+        console.error('Nitish-Labs interactive module error:', e);
+      }
+    })();
+  </script>
+</body>
+</html>
